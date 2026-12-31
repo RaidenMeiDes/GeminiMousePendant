@@ -4,7 +4,7 @@
   <a href="README.md">简体中文</a> | <b>English</b>
 </p>
 
-A small Windows desktop toy inspired by *Simple Cursor Pendant Maker* — hangs a squishy pixel **Gemini catgirl** right under your mouse cursor so she swings around while you work or browse. Completely click-through during normal use, light on memory, and you can hold `Alt` anytime to pet her or fling her across the screen.
+A lightweight Windows desktop mouse pendant — hangs a squishy pixel **Gemini catgirl** right under your cursor so she swings around while you work or browse. Completely click-through during normal use, light on memory, and you can hold `Alt` anytime to pet her or fling her across the screen.
 
 ![12-frame pixel sprites](docs/sprites_preview.png)
 
