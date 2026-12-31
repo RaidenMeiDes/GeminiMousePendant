@@ -4,59 +4,64 @@
   <a href="README.md">简体中文</a> | <b>English</b>
 </p>
 
-A lightweight native **Windows desktop pixel mouse pendant** built with C# / .NET 8 and Win32 layered rendering. Hang a squishy, limp-dangling heterochromatic **Gemini pixel catgirl** beneath your cursor with 240Hz Verlet rope physics, hardware DWM VSync, smart I-beam auto-fade for reading/typing, soft screen-edge landing, hold-`Alt` petting & flinging, and instant bilingual (English / Chinese) switching.
+A small Windows desktop toy inspired by *Simple Cursor Pendant Maker* — hangs a squishy pixel **Gemini catgirl** right under your mouse cursor so she swings around while you work or browse. Completely click-through during normal use, light on memory, and you can hold `Alt` anytime to pet her or fling her across the screen.
 
-## Preview
+![12-frame pixel sprites](docs/sprites_preview.png)
 
-![12-frame 40x40 Pixel Sprites](docs/sprites_preview.png)
+![Settings window](docs/settings_en.png)
 
-![Windows 11 Fluent Settings UI](docs/settings_en.png)
+## Download & Run (No Setup Needed)
 
-## Features
+Grab a prebuilt binary from the [**Releases page**](https://github.com/RaidenMeiDes/GeminiMousePendant/releases/latest):
 
-- **12-Frame 40×40 Crisp Pixel Art (6 States + Petting)**
-  - Idle leg kick & blink, move left/right sway, click cheer, fast fling panic/dizzy, idle auto-sleep (with pixel `Zzz`), and blushing pet purr;
-  - Procedural **Mochi Squash & Stretch** bounce on clicks/pets/landings, subtle breathing, and **Stable Pixel Angle** deadzone to keep resting pixels razor-sharp.
-- **Silky Physics & Hardware VSync**
-  - Dedicated high-priority Win32 render thread + persistent `CreateDIBSection` zero-copy backbuffer + `DwmFlush` hardware VSync;
-  - 240Hz substepped cursor interpolation + bidirectional Verlet rope solver + smooth Catmull-Rom spline rendering;
-  - **5 Rope Styles** (Gemini Star Chain, Gradient Ribbon, Retro Metal Chain, Minimal Solid String with 6 color swatches, Hidden Floating) & **4 Physics Presets**.
-- **Desktop-Friendly Smart Rules & Ultra-Low Footprint**
-  - **Auto-Fade on Text Cursor**: smoothly fades to 35% opacity over text areas (`IDC_IBEAM` cursor) so code and documents stay readable;
-  - **Screen-Edge Soft Landing**: softly sits on the taskbar/bottom screen edge instead of clipping off-screen (multi-monitor friendly);
-  - **Multi-Monitor Fullscreen Auto-Hide**: hides only on the monitor running a fullscreen game or video;
-  - **Idle Power Saving & Memory Trimming**: drops to zero-spin idle polling when settled, typically using **~5–15 MB** working set RAM.
-- **Playful Interactions & Hot-Swappable Assets**
-  - **100% click-through** during normal use; **hold `Alt`** to pin the rope anchor, then click/rub to pet her or drag-and-fling;
-  - **Instant Language Switching** (Auto / English / 简体中文) via tray menu or Settings with zero restart;
-  - Drop custom PNG frame sequences or animated GIFs into `assets/` and click **Reload Assets** anytime.
+- **Easiest (Recommended)**: **`GeminiMousePendant-v1.0.0-win-x64-standalone.exe`**
+  - Single `.exe` with all sprites and runtime bundled inside. Just double-click and go — no unzipping, no .NET install.
+- **Want to swap sprites easily**: **`GeminiMousePendant-v1.0.0-win-x64-portable.zip`**
+  - Portable green archive (no .NET required) with an external `assets/` folder ready for custom PNGs or GIFs.
+- **Already have .NET 8 Desktop Runtime**: **`GeminiMousePendant-v1.0.0-win-x64-lite.zip`**
+  - Tiny ~350 KB archive.
 
-## Controls
+> Works on Windows 10 / 11 (64-bit). If SmartScreen warns about an unsigned executable on first run, click *More info → Run anyway* (or build from source below).
 
-| Action | Behavior |
-| --- | --- |
-| Double-click tray icon (or relaunch app) | Open Windows 11 Settings window |
-| `Ctrl + Alt + G` (customizable) | Global toggle show / hide |
-| Hold `Alt` + click or rub catgirl | Pet her (blushing pose + pixel hearts) |
-| Hold `Alt` + left-drag & release | Grab and fling her across the screen |
+## Things You Can Do
 
-## Requirements & Build
+- **Tweak everything live**: Double-click the tray icon (or run the app again) to open the Settings window. Resize her, drag the anchor points directly on the preview canvas, pick from 5 rope styles (Star Chain, Gradient Ribbon, Metal Chain, Minimal Solid String, or Hidden Floating), and switch between 4 physics presets.
+- **Quick hide/show**: Press `Ctrl + Alt + G` anytime (rebindable in Settings).
+- **Hold `Alt` to mess with her**:
+  - Holding `Alt` pins the top of the rope in place so your cursor can reach her;
+  - Click or rub over her head to pet her (blush + pixel hearts);
+  - Grab and drag with left click, then let go to fling her. Release `Alt` and she hooks right back onto your cursor.
+- **Stays out of your way**:
+  - Gently fades to 35% opacity whenever your cursor turns into an I-beam over text/code;
+  - Lands softly on the bottom screen edge / taskbar instead of falling off-screen;
+  - Auto-hides on fullscreen games or videos (per-monitor aware);
+  - Drops to low-power idle polling when still (usually sits around ~4–12 MB RAM).
+- **English / Chinese UI**: Switch live from the tray menu or Settings with no restart.
 
-- **Runtime**: Windows 10 / 11 (x64), [.NET 8 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/8.0) (or build self-contained)
-- **SDK**: [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0)
+## Swap In Your Own Sprites
 
-### Lightweight single-file build (~350 KB, requires .NET 8 Desktop Runtime)
+Drop transparent PNGs (numbered `_1.png`, `_2.png`, ...) or animated GIFs into an `assets/` folder next to the `.exe`, then hit **Reload Assets** from the tray:
+
+- `idle_1.png` ~ `idle_3.png` (or `idle.gif`)
+- `move_left_1.png` / `move_right_1.png`
+- `click_1.png` ~ `click_2.png`
+- `fling_1.png` ~ `fling_2.png`
+- `sleep_1.png` ~ `sleep_2.png`
+- `pet_1.png`
+- `app.ico`
+
+## Build From Source
+
+Requires [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0):
 
 ```powershell
-dotnet publish src\GeminiMousePendant.csproj -c Release -r win-x64 --self-contained false -p:PublishSingleFile=true -p:DebugType=None -p:DebugSymbols=false -o dist
-```
+# Lightweight build (~350 KB, uses installed .NET 8 Desktop Runtime)
+dotnet publish src\GeminiMousePendant.csproj -c Release -r win-x64 --self-contained false -p:PublishSingleFile=true -o dist
 
-### Self-contained portable build (for GitHub Releases, zero runtime needed)
-
-```powershell
-dotnet publish src\GeminiMousePendant.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:DebugType=None -p:DebugSymbols=false -o dist-portable
+# Standalone self-contained build (zero runtime dependencies)
+dotnet publish src\GeminiMousePendant.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o dist-portable
 ```
 
 ## License
 
-Released under the [MIT License](LICENSE).
+[MIT](LICENSE)

@@ -23,6 +23,8 @@
 
   <ItemGroup>
     <None Include="..\assets\**\*.*" Link="assets\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" Condition="Exists('..\assets')" />
+    <EmbeddedResource Include="..\assets\*.png" LogicalName="GeminiMousePendant.EmbeddedAssets.%(Filename)%(Extension)" Condition="Exists('..\assets')" />
+    <EmbeddedResource Include="..\assets\app.ico" LogicalName="GeminiMousePendant.EmbeddedAssets.app.ico" Condition="Exists('..\assets\app.ico')" />
   </ItemGroup>
 
 </Project>

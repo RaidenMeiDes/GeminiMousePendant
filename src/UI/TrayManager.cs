@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.Drawing;
 using System.IO;
+using System.Reflection;
 using System.Windows.Forms;
 using GeminiMousePendant.Core;
 using GeminiMousePendant.Models;
@@ -197,6 +198,18 @@ public sealed class TrayManager : IDisposable
             if (!string.IsNullOrEmpty(iconPath) && File.Exists(iconPath))
             {
                 _customIcon = new Icon(iconPath);
+                return _customIcon;
+            }
+        }
+        catch { }
+
+        // Fallback to embedded default catgirl icon for zero-dependency standalone exe
+        try
+        {
+            using var stream = Assembly.GetExecutingAssembly().GetManifestResourceStream("GeminiMousePendant.EmbeddedAssets.app.ico");
+            if (stream != null)
+            {
+                _customIcon = new Icon(stream);
                 return _customIcon;
             }
         }

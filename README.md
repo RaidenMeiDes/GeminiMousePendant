@@ -1,74 +1,69 @@
-# Gemini 像素猫娘鼠标挂件 (Gemini Mouse Pendant)
+# Gemini 鼠标挂件
 
 <p align="center">
   <b>简体中文</b> | <a href="README_EN.md">English</a>
 </p>
 
-一款致敬《简易指针挂件制作器》风格的 **Windows 原生桌面像素鼠标挂件**：一只 1.3 头身软趴趴被拎起垂吊的异色瞳 **Gemini 像素猫娘**，通过 240Hz 物理绳索挂在你的鼠标指针下方，支持 DWM 硬件垂直同步、全屏避让、打字区自动淡出、屏幕底边软着陆、按住 `Alt` 摸头/甩飞互动与零重启中英双语切换。
+前阵子在 B 站刷到 UP 主「普通的线框」的《简易鼠标挂件制作器》，觉得在鼠标下面挂一只晃来晃去的小像素人太好玩了，就顺手用 C# 自己写了一个 **Gemini 像素猫娘** 桌面挂件。
 
-## 像素动画与界面预览
+平时她就被拎着垂在鼠标指针下面，跟着你的鼠标乱晃；不抢焦点也不挡点击，闲着无聊还能按住 `Alt` 摸她头或者抓起来甩着玩。
 
-![12 帧 40x40 透明像素动画总表](docs/sprites_preview.png)
+![12 帧像素预览](docs/sprites_preview.png)
 
-![Windows 11 Fluent 设置面板](docs/settings_zh.png)
+![设置界面](docs/settings_zh.png)
 
-## 核心特性
+## 下载与运行（推荐直接用打包好的版本）
 
-- **12 帧软趴趴 40×40 真像素动画（6 状态 + 摸头）**
-  - 待机晃脚眨眼、左/右移动飘摆、点击开心蹦跶、高速甩动惊慌/眩晕、久置打瞌睡（带像素 `Zzz`）、摸头害羞呼噜；
-  - 支持点击/摸头/落地 **Q 弹挤压回弹（Squash & Stretch）** 与柔和呼吸，以及 **静止像素稳角防锯齿**。
-- **丝滑物理引擎与硬件同步**
-  - 独立高优先级 Win32 渲染线程 + 持久化 `CreateDIBSection` 零拷贝画布 + `DwmFlush` 硬件垂直同步；
-  - 240Hz 子步光标插值 + 双向 Verlet 绳索约束 + Catmull-Rom 平滑曲线；
-  - 内置 **5 种挂绳样式**（Gemini 像素星链、紫蓝渐变丝带、复古金属链、极简纯色细绳 6 色快切、隐形浮空）与 **4 套物理手感预设**。
-- **专为日常办公与多屏打磨的避让与节能**
-  - **打字区域自动淡出**：检测到 `I` 型文本输入光标时柔和淡化至 35%，写代码/看文档不挡字；
-  - **屏幕边缘软着陆**：鼠标贴近任务栏或底边时猫娘软萌蹲坐不掉出屏幕（支持跨屏无障碍移动）；
-  - **全屏自动隐藏**：仅隐藏全屏游戏/视频所在显示器，移至副屏正常显示；
-  - **静止智能节能 + 内存瘦身**：停稳后自动零自旋降频省电，常驻工作集仅约 **5~15 MB**。
-- **隐藏互动与热替换**
-  - **平时 100% 点击穿透**不抢焦；**按住 `Alt`** 钉住挂绳顶端，可轻点/轻蹭猫娘摸头，或左键抓起甩飞；
-  - **中英文即时切换**（跟随系统 / 简体中文 / English，托盘与设置面板均可一键热切换）；
-  - 支持在 `assets/` 目录替换任意状态的 PNG 序列帧或动画 GIF 并一键热重载。
+直接去 [**Releases 页面**](https://github.com/RaidenMeiDes/GeminiMousePendant/releases/latest) 下载就行，不需要自己配环境：
 
-## 快捷操作
+- **最省事（推荐）**：下载 **`GeminiMousePendant-v1.0.0-win-x64-standalone.exe`**
+  - 单个 `.exe`，内嵌了像素图和运行环境，**不用解压也不用装 .NET，双击直接挂上鼠标**。
+- **想自己换图的**：下载 **`GeminiMousePendant-v1.0.0-win-x64-portable.zip`**
+  - 绿色免安装压缩包，解压后双击 `GeminiMousePendant.exe` 运行，同目录自带 `assets` 文件夹方便随时替换图片。
+- **电脑已经装过 .NET 8 桌面运行时的**：下载 **`GeminiMousePendant-v1.0.0-win-x64-lite.zip`**
+  - 只有 300 多 KB，解压即用。
 
-| 操作 | 功能 |
-| --- | --- |
-| 双击系统托盘图标（或再次双击程序） | 打开 Win11 微调设置面板 |
-| `Ctrl + Alt + G`（可在面板修改） | 全局一键显示 / 隐藏挂件 |
-| 按住 `Alt` + 轻点 / 来回轻蹭猫娘 | 摸头互动（触发害羞表情与像素爱心） |
-| 按住 `Alt` + 左键拖拽甩出 | 抓取并把猫娘甩飞，松开 `Alt` 挂回指针 |
+> 支持 Windows 10 / Windows 11（64 位）。如果 Windows Defender 首次弹出「未知发布者」拦截，点「更多信息 → 仍要运行」即可（开源代码都在这个仓库里，也可以自己编译）。
 
-## 环境要求与构建
+## 怎么玩
 
-- **运行环境**：Windows 10 / Windows 11（64 位），[.NET 8 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/8.0)（或下载自包含发布包免装运行时）
-- **开发环境**：[.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0)
+- **打开设置**：双击右下角托盘里的猫娘图标（或者直接再双击一次程序）就能打开设置面板，挂件大小、绳子样式（星链 / 渐变丝带 / 金属链 / 纯色细绳 / 隐形浮空）、挂点位置、重力阻尼都可以边拖边看效果。
+- **快捷显隐**：默认按 `Ctrl + Alt + G` 一键隐藏或显示（可以在设置里改成自己顺手的键）。
+- **按住 `Alt` 逗她玩**：
+  - 按住 `Alt` 键时，绳子顶上会自动钉在原地，这时候就能把鼠标移到猫娘身上；
+  - 轻点或者来回蹭她会触发害羞眯眼和爱心；
+  - 按住左键可以把她拉走再松手甩飞，松开 `Alt` 就又乖乖挂回鼠标了。
+- **日常不碍事**：
+  - 写文档、写代码光标变成 `I` 字形时会自动淡成半透明，不挡字；
+  - 鼠标移到屏幕底边或任务栏附近，她会蹲在边上不掉出屏幕；
+  - 全屏打游戏或看视频时自动藏起来（多屏的话只藏全屏那块屏）；
+  - 鼠标不动歇着的时候会自动降频省电，挂后台也就几 MB 内存。
+- **中英文切换**：右键托盘图标或者在「系统与素材」里可以直接切简体中文 / English，不用重启。
 
-### 方式 A：构建轻量单文件（约 350 KB，依赖本机 .NET 8 桌面运行时）
+## 自己换图片 / 做别的角色
+
+如果你想挂别的小人，只要在 `.exe` 旁边的 `assets` 文件夹里放对应的透明 PNG（支持 `_1.png`、`_2.png` 多帧）或者直接丢 GIF 进去，再在托盘里点一下「热重载素材」就行：
+
+- `idle_1.png` ~ `idle_3.png`（或 `idle.gif`）：平时待机 & 眨眼
+- `move_left_1.png` / `move_right_1.png`：往左/右移
+- `click_1.png` ~ `click_2.png`：点鼠标时的反应
+- `fling_1.png` ~ `fling_2.png`：甩太快时的惊慌 / 圈圈眼
+- `sleep_1.png` ~ `sleep_2.png`：鼠标久不动打瞌睡
+- `pet_1.png`：按 `Alt` 摸头时的表情
+- `app.ico`：托盘和窗口图标
+
+## 从源码自己编译
+
+如果你有 [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0)，克隆下来一行命令就能编出单文件：
 
 ```powershell
-dotnet publish src\GeminiMousePendant.csproj -c Release -r win-x64 --self-contained false -p:PublishSingleFile=true -p:DebugType=None -p:DebugSymbols=false -o dist
+# 轻量版（约 350 KB，依赖本机 .NET 8 桌面运行时）
+dotnet publish src\GeminiMousePendant.csproj -c Release -r win-x64 --self-contained false -p:PublishSingleFile=true -o dist
+
+# 独立绿色版（无需目标电脑装 .NET）
+dotnet publish src\GeminiMousePendant.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o dist-portable
 ```
 
-### 方式 B：构建自包含绿色单文件（适合发布 GitHub Releases，他人无需装 .NET）
+## License
 
-```powershell
-dotnet publish src\GeminiMousePendant.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:DebugType=None -p:DebugSymbols=false -o dist-portable
-```
-
-## 自定义像素素材
-
-在可执行文件同级的 `assets/` 目录中放置以下命名的透明 PNG（支持多帧 `_1.png`, `_2.png`...）或动画 GIF（如 `idle.gif`），然后在托盘或设置面板点击 **「热重载素材」** 即可即时生效：
-
-- `idle_1.png` ~ `idle_3.png`（或 `idle.gif`）：待机与眨眼
-- `move_left_1.png` / `move_right_1.png`：左 / 右移动
-- `click_1.png` ~ `click_2.png`：鼠标点击反应
-- `fling_1.png` ~ `fling_2.png`：高速甩动惊慌 / 眩晕
-- `sleep_1.png` ~ `sleep_2.png`：久置打瞌睡
-- `pet_1.png`：摸头害羞反应
-- `app.ico`：应用与系统托盘图标
-
-## 开源协议
-
-基于 [MIT License](LICENSE) 开源。
+[MIT](LICENSE)

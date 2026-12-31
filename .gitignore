@@ -2,9 +2,12 @@
 src/bin/
 src/obj/
 dist/
+dist-portable/
+release_artifacts/
 *.exe
 *.dll
 *.pdb
+*.zip
 
 # Local user settings & logs
 config.json

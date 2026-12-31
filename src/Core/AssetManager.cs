@@ -1,6 +1,7 @@
 using System.Drawing;
 using System.Drawing.Imaging;
 using System.IO;
+using System.Reflection;
 using System.Windows;
 using System.Windows.Interop;
 using System.Windows.Media.Imaging;
@@ -187,6 +188,21 @@ public sealed class AssetManager : IDisposable
         {
             var bmp = LoadPngAsPArgb(single);
             if (bmp != null) result.Add(new SpriteFrame(bmp, 0));
+            if (result.Count > 0) return result;
+        }
+
+        // 4. Fallback to embedded default Gemini sprites so standalone single-file .exe works with zero external files!
+        var asm = Assembly.GetExecutingAssembly();
+        for (int idx = 1; idx <= 24; idx++)
+        {
+            using var stream = asm.GetManifestResourceStream($"GeminiMousePendant.EmbeddedAssets.{prefix}_{idx}.png");
+            if (stream == null) break;
+            try
+            {
+                using var img = Image.FromStream(stream);
+                result.Add(new SpriteFrame(ConvertToPArgb(img), 0));
+            }
+            catch { }
         }
 
         return result;
