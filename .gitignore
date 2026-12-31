@@ -1,0 +1,26 @@
+# Build outputs & publish artifacts
+src/bin/
+src/obj/
+dist/
+*.exe
+*.dll
+*.pdb
+
+# Local user settings & logs
+config.json
+error.log
+
+# Raw generation / debug scratch assets
+raw_assets/
+
+# IDE & OS clutter
+.vs/
+.vscode/
+*.user
+*.suo
+*.tmp
+Thumbs.db
+Desktop.ini
+.DS_Store
+__pycache__/
+.venv/
