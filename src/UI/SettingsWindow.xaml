@@ -384,7 +384,7 @@
                         </Border>
                         <StackPanel Margin="10,0,0,0" VerticalAlignment="Center">
                             <TextBlock x:Name="TxtAppTitle" Text="Gemini 鼠标挂件" FontSize="13.5" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" />
-                            <TextBlock x:Name="TxtAppSub" Text="桌面像素挂饰 · v1.0" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,2,0,0" />
+                            <TextBlock x:Name="TxtAppSub" Text="桌面像素挂饰 · v1.1" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,2,0,0" />
                         </StackPanel>
                     </StackPanel>
                 </StackPanel>
@@ -409,6 +409,7 @@
                             <Path Data="M2,3 H14 V13 H2 Z M2,6 H14"
                                   Stroke="#555555" StrokeThickness="1.5" Fill="Transparent" Width="15" Height="15" Stretch="Uniform" Margin="0,0,9,0" VerticalAlignment="Center" />
                             <TextBlock x:Name="TxtNavSystem" Text="系统与素材" VerticalAlignment="Center" />
+                            <Ellipse x:Name="NavUpdateDot" Width="7" Height="7" Fill="#0067C0" Margin="7,0,0,0" VerticalAlignment="Center" Visibility="Collapsed" />
                         </StackPanel>
                     </RadioButton>
                 </StackPanel>
@@ -760,20 +761,56 @@
                     <TextBlock x:Name="HdrSystem" Text="系统与素材" FontSize="20" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" />
                     <TextBlock x:Name="SubSystem" Text="管理界面语言、桌面避让规则、互动方式与本地像素素材" Style="{StaticResource SettingDesc}" Margin="0,3,0,14" />
 
-                    <!-- Language Card -->
-                    <Border Style="{StaticResource FluentCard}">
+                    <!-- Update Available Banner (shown only when newer GitHub Release exists) -->
+                    <Border x:Name="BannerUpdate" Background="#EBF4FC" BorderBrush="#9EC5EB" BorderThickness="1" CornerRadius="8" Padding="16,12" Margin="0,0,0,10" Visibility="Collapsed">
                         <Grid>
-                            <StackPanel Margin="0,0,180,0">
-                                <TextBlock x:Name="LblLanguage" Text="界面语言 / Language" Style="{StaticResource SettingLabel}" />
-                                <TextBlock x:Name="DescLanguage" Text="即时切换中文或英文界面，无需重启程序" Style="{StaticResource SettingDesc}" />
+                            <StackPanel Margin="0,0,188,0" VerticalAlignment="Center">
+                                <TextBlock x:Name="TxtUpdateBannerTitle" Text="发现新版本" FontSize="13.5" FontWeight="SemiBold" Foreground="#004C8F" />
+                                <TextBlock x:Name="TxtUpdateBannerDesc" Text="点击前往 GitHub Releases 获取最新版" FontSize="11.5" Foreground="#2B5B84" Margin="0,2,0,0" TextWrapping="Wrap" />
                             </StackPanel>
-                            <ComboBox x:Name="ComboLanguage" Width="168" HorizontalAlignment="Right" VerticalAlignment="Center"
-                                      SelectionChanged="ComboLanguage_SelectionChanged">
-                                <ComboBoxItem x:Name="ItemLangAuto" Content="跟随系统 (Auto)" Tag="auto" />
-                                <ComboBoxItem Content="简体中文" Tag="zh-CN" />
-                                <ComboBoxItem Content="English" Tag="en-US" />
-                            </ComboBox>
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                <Button x:Name="BtnDownloadUpdate" Content="前往下载" Style="{StaticResource FluentAccentButton}" Padding="12,5" FontSize="12" Margin="0,0,6,0" Click="BtnDownloadUpdate_Click" />
+                                <Button x:Name="BtnSkipUpdate" Content="跳过此版本" Style="{StaticResource FluentButton}" Padding="10,5" FontSize="12" Click="BtnSkipUpdate_Click" />
+                            </StackPanel>
                         </Grid>
+                    </Border>
+
+                    <!-- Language & Updates Card -->
+                    <Border Style="{StaticResource FluentCard}">
+                        <StackPanel>
+                            <Grid>
+                                <StackPanel Margin="0,0,180,0">
+                                    <TextBlock x:Name="LblLanguage" Text="界面语言 / Language" Style="{StaticResource SettingLabel}" />
+                                    <TextBlock x:Name="DescLanguage" Text="即时切换中文或英文界面，无需重启程序" Style="{StaticResource SettingDesc}" />
+                                </StackPanel>
+                                <ComboBox x:Name="ComboLanguage" Width="168" HorizontalAlignment="Right" VerticalAlignment="Center"
+                                          SelectionChanged="ComboLanguage_SelectionChanged">
+                                    <ComboBoxItem x:Name="ItemLangAuto" Content="跟随系统 (Auto)" Tag="auto" />
+                                    <ComboBoxItem Content="简体中文" Tag="zh-CN" />
+                                    <ComboBoxItem Content="English" Tag="en-US" />
+                                </ComboBox>
+                            </Grid>
+
+                            <Border Style="{StaticResource RowDivider}" />
+
+                            <Grid>
+                                <StackPanel Margin="0,0,54,0">
+                                    <TextBlock x:Name="LblAutoUpdate" Text="启动时自动检查更新" Style="{StaticResource SettingLabel}" />
+                                    <TextBlock x:Name="DescAutoUpdate" Text="后台静默检查 GitHub 新版本并通过托盘气泡提醒" Style="{StaticResource SettingDesc}" />
+                                </StackPanel>
+                                <CheckBox x:Name="ToggleAutoUpdate" Style="{StaticResource FluentToggle}" HorizontalAlignment="Right" Click="ConfigControl_Changed" />
+                            </Grid>
+
+                            <Border Style="{StaticResource RowDivider}" />
+
+                            <Grid>
+                                <StackPanel Margin="0,0,140,0">
+                                    <TextBlock x:Name="LblVersionRow" Text="版本与更新" Style="{StaticResource SettingLabel}" />
+                                    <TextBlock x:Name="TxtUpdateStatus" Text="当前版本 v1.1.0" Style="{StaticResource SettingDesc}" />
+                                </StackPanel>
+                                <Button x:Name="BtnCheckUpdate" Content="检查更新" Style="{StaticResource FluentButton}" HorizontalAlignment="Right" VerticalAlignment="Center" Padding="14,5" FontSize="12.5" Click="BtnCheckUpdate_Click" />
+                            </Grid>
+                        </StackPanel>
                     </Border>
 
                     <!-- Desktop Behavior & Interaction Card -->

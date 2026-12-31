@@ -27,6 +27,8 @@ public partial class SettingsWindow : Window
 
     private enum DragTarget { None, CursorOffset, PendantAnchor }
 
+    private UpdateCheckResult? _latestUpdate;
+
     public event Action? ConfigChanged;
     public event Action<string>? LanguageChanged;
     public event Action<bool>? StartupRequested;
@@ -34,6 +36,8 @@ public partial class SettingsWindow : Window
     public event Action? TestImpulseRequested;
     public event Action? ReloadAssetsRequested;
     public event Action? ResetDefaultsRequested;
+    public event Func<Task<UpdateCheckResult>>? CheckUpdateRequested;
+    public event Action<string>? SkipUpdateRequested;
 
     public SettingsWindow(PendantConfig config, AssetManager assets)
     {
@@ -52,7 +56,7 @@ public partial class SettingsWindow : Window
         Title = L10n.T("Gemini 鼠标挂件 · 设置", "Gemini Mouse Pendant · Settings");
 
         TxtAppTitle.Text = L10n.T("Gemini 鼠标挂件", "Gemini Pendant");
-        TxtAppSub.Text = L10n.T("桌面像素挂饰 · v1.0", "Pixel Charm · v1.0");
+        TxtAppSub.Text = L10n.T($"桌面像素挂饰 · v{UpdateChecker.CurrentVersion}", $"Pixel Charm · v{UpdateChecker.CurrentVersion}");
         TxtNavAppearance.Text = L10n.T("外观与挂点", "Appearance & Anchor");
         TxtNavPhysics.Text = L10n.T("物理与手感", "Physics & Feel");
         TxtNavSystem.Text = L10n.T("系统与素材", "System & Assets");
@@ -133,6 +137,13 @@ public partial class SettingsWindow : Window
         LblLanguage.Text = L10n.T("界面语言 / Language", "Language / 界面语言");
         DescLanguage.Text = L10n.T("即时切换中文或英文界面，无需重启程序", "Switch between Chinese and English live with no restart");
         ItemLangAuto.Content = L10n.T("跟随系统 (Auto)", "Auto (System)");
+        LblAutoUpdate.Text = L10n.T("启动时自动检查更新", "Auto-Check for Updates");
+        DescAutoUpdate.Text = L10n.T("后台静默检查 GitHub 新版本并通过托盘气泡提醒", "Silently check GitHub Releases on startup and notify in tray");
+        LblVersionRow.Text = L10n.T("版本与更新", "Version & Updates");
+        BtnCheckUpdate.Content = L10n.T("检查更新", "Check Now");
+        BtnDownloadUpdate.Content = L10n.T("前往下载", "Download");
+        BtnSkipUpdate.Content = L10n.T("跳过此版本", "Skip");
+        ApplyUpdateVisuals(_latestUpdate);
 
         LblAutoFade.Text = L10n.T("打字区域自动淡出", "Auto-Fade on Text Cursor");
         DescAutoFade.Text = L10n.T("鼠标变为 I 型文本输入光标时柔和淡化至 35%，写文档看代码不挡字", "Smoothly fades to 35% opacity over text areas (I-beam cursor) so text stays readable");
@@ -209,6 +220,7 @@ public partial class SettingsWindow : Window
             PresetHeavy.IsChecked = _config.ActivePreset == PhysicsPreset.HeavyCharm;
             PresetFloat.IsChecked = _config.ActivePreset == PhysicsPreset.FloatingCompanion;
 
+            ToggleAutoUpdate.IsChecked = _config.AutoCheckUpdates;
             ToggleAutoFadeText.IsChecked = _config.AutoFadeOnTextCursor;
             ToggleClampEdges.IsChecked = _config.ClampToScreenEdges;
             ToggleIdlePowerSave.IsChecked = _config.EnableIdlePowerSave;
@@ -361,6 +373,7 @@ public partial class SettingsWindow : Window
         _config.MaxSwingAngle = SliderMaxAngle.Value;
         _config.IdleSleepSeconds = SliderSleepSec.Value;
 
+        _config.AutoCheckUpdates = ToggleAutoUpdate.IsChecked == true;
         _config.AutoFadeOnTextCursor = ToggleAutoFadeText.IsChecked == true;
         _config.ClampToScreenEdges = ToggleClampEdges.IsChecked == true;
         _config.EnableIdlePowerSave = ToggleIdlePowerSave.IsChecked == true;
@@ -471,6 +484,78 @@ public partial class SettingsWindow : Window
             Process.Start(new ProcessStartInfo("explorer.exe", $"\"{_assets.AssetsDirectory}\"") { UseShellExecute = true });
         }
         catch { }
+    }
+
+    public void ApplyUpdateVisuals(UpdateCheckResult? result)
+    {
+        _latestUpdate = result;
+        bool hasNew = result != null &&
+                      result.Status == UpdateStatus.UpdateAvailable &&
+                      !string.Equals(result.LatestVersion, _config.SkippedUpdateVersion, StringComparison.OrdinalIgnoreCase);
+
+        BannerUpdate.Visibility = hasNew ? Visibility.Visible : Visibility.Collapsed;
+        NavUpdateDot.Visibility = hasNew ? Visibility.Visible : Visibility.Collapsed;
+
+        if (hasNew && result != null)
+        {
+            TxtUpdateBannerTitle.Text = L10n.T(
+                $"发现新版本 v{result.LatestVersion}",
+                $"New version v{result.LatestVersion} available");
+            TxtUpdateBannerDesc.Text = L10n.T(
+                $"当前版本 v{UpdateChecker.CurrentVersion}，点击右侧直接前往 GitHub Releases 下载更新",
+                $"Current v{UpdateChecker.CurrentVersion}. Click Download to open GitHub Releases.");
+            TxtUpdateStatus.Text = L10n.T(
+                $"当前 v{UpdateChecker.CurrentVersion} · 最新版 v{result.LatestVersion}",
+                $"Current v{UpdateChecker.CurrentVersion} · Latest v{result.LatestVersion}");
+        }
+        else if (result?.Status == UpdateStatus.UpToDate)
+        {
+            TxtUpdateStatus.Text = L10n.T(
+                $"已是最新版本 (v{UpdateChecker.CurrentVersion})",
+                $"Up to date (v{UpdateChecker.CurrentVersion})");
+        }
+        else if (result?.Status == UpdateStatus.Error)
+        {
+            TxtUpdateStatus.Text = L10n.T(
+                $"当前 v{UpdateChecker.CurrentVersion} · 暂无法连接 GitHub，请稍后再试",
+                $"Current v{UpdateChecker.CurrentVersion} · Could not reach GitHub");
+        }
+        else
+        {
+            TxtUpdateStatus.Text = L10n.T(
+                $"当前版本 v{UpdateChecker.CurrentVersion}",
+                $"Current version v{UpdateChecker.CurrentVersion}");
+        }
+    }
+
+    private async void BtnCheckUpdate_Click(object sender, RoutedEventArgs e)
+    {
+        if (CheckUpdateRequested == null) return;
+        BtnCheckUpdate.IsEnabled = false;
+        TxtUpdateStatus.Text = L10n.T("正在检查 GitHub 最新版本...", "Checking GitHub Releases...");
+        try
+        {
+            var res = await CheckUpdateRequested.Invoke();
+            ApplyUpdateVisuals(res);
+        }
+        finally
+        {
+            BtnCheckUpdate.IsEnabled = true;
+            BtnCheckUpdate.Content = L10n.T("检查更新", "Check Now");
+        }
+    }
+
+    private void BtnDownloadUpdate_Click(object sender, RoutedEventArgs e)
+    {
+        string url = _latestUpdate?.ReleaseUrl ?? UpdateChecker.ReleasesPageUrl;
+        try { Process.Start(new ProcessStartInfo(url) { UseShellExecute = true }); } catch { }
+    }
+
+    private void BtnSkipUpdate_Click(object sender, RoutedEventArgs e)
+    {
+        if (_latestUpdate == null) return;
+        SkipUpdateRequested?.Invoke(_latestUpdate.LatestVersion);
+        ApplyUpdateVisuals(_latestUpdate);
     }
 
     private void ReloadAssets_Click(object sender, RoutedEventArgs e)

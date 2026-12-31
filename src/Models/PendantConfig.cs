@@ -59,6 +59,8 @@ public sealed class PendantConfig
 
     // Desktop & Controls
     public string Language { get; set; } = "auto"; // "auto" | "zh-CN" | "en-US"
+    public bool AutoCheckUpdates { get; set; } = true;
+    public string SkippedUpdateVersion { get; set; } = "";
     public bool AutoFadeOnTextCursor { get; set; } = true;
     public double TextCursorFadeOpacity { get; set; } = 0.35;
     public bool ClampToScreenEdges { get; set; } = true;

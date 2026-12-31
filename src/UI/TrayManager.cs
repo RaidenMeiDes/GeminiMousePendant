@@ -21,12 +21,15 @@ public sealed class TrayManager : IDisposable
     private readonly ToolStripMenuItem _startupItem;
     private readonly ToolStripMenuItem _openAssetsItem;
     private readonly ToolStripMenuItem _reloadAssetsItem;
+    private readonly ToolStripMenuItem _updateItem;
     private readonly ToolStripMenuItem _exitItem;
 
     private readonly Dictionary<PhysicsPreset, ToolStripMenuItem> _presetItems = new();
     private readonly Dictionary<RopeStyle, ToolStripMenuItem> _ropeItems = new();
     private readonly Dictionary<string, ToolStripMenuItem> _langItems = new();
     private Icon? _customIcon;
+    private string? _pendingBalloonUrl;
+    private UpdateCheckResult? _availableUpdate;
 
     public event Action? ToggleVisibleRequested;
     public event Action? OpenSettingsRequested;
@@ -35,6 +38,7 @@ public sealed class TrayManager : IDisposable
     public event Action<string>? LanguageSelected;
     public event Action<bool>? StartupToggled;
     public event Action? ReloadAssetsRequested;
+    public event Action? CheckUpdateRequested;
     public event Action? ExitRequested;
 
     public TrayManager(PendantConfig config, AssetManager assets)
@@ -103,12 +107,33 @@ public sealed class TrayManager : IDisposable
         _reloadAssetsItem = new ToolStripMenuItem("", null, (_, _) => ReloadAssetsRequested?.Invoke());
         menu.Items.Add(_reloadAssetsItem);
 
+        _updateItem = new ToolStripMenuItem("", null, (_, _) =>
+        {
+            if (_availableUpdate != null)
+            {
+                OpenUrl(_availableUpdate.ReleaseUrl);
+            }
+            else
+            {
+                CheckUpdateRequested?.Invoke();
+            }
+        });
+        menu.Items.Add(_updateItem);
+
         menu.Items.Add(new ToolStripSeparator());
         _exitItem = new ToolStripMenuItem("", null, (_, _) => ExitRequested?.Invoke());
         menu.Items.Add(_exitItem);
 
         _notifyIcon.ContextMenuStrip = menu;
         _notifyIcon.DoubleClick += (_, _) => OpenSettingsRequested?.Invoke();
+        _notifyIcon.BalloonTipClicked += (_, _) =>
+        {
+            if (!string.IsNullOrEmpty(_pendingBalloonUrl))
+            {
+                OpenUrl(_pendingBalloonUrl);
+                _pendingBalloonUrl = null;
+            }
+        };
 
         SyncState(config);
     }
@@ -150,6 +175,7 @@ public sealed class TrayManager : IDisposable
         _startupItem.Text = L10n.T("开机自动启动", "Launch at Startup");
         _openAssetsItem.Text = L10n.T("打开素材目录 (assets)", "Open Assets Folder");
         _reloadAssetsItem.Text = L10n.T("热重载像素素材", "Reload Pixel Assets");
+        UpdateMenuLabel();
         _exitItem.Text = L10n.T("退出", "Exit");
 
         _presetItems[PhysicsPreset.BouncyKeychain].Text = L10n.T("Q弹挂饰（默认）", "Bouncy Keychain (Default)");
@@ -186,9 +212,41 @@ public sealed class TrayManager : IDisposable
         old?.Dispose();
     }
 
-    public void ShowBalloon(string title, string text)
+    public void SetAvailableUpdate(UpdateCheckResult? update)
     {
-        _notifyIcon.ShowBalloonTip(2200, title, text, ToolTipIcon.None);
+        _availableUpdate = update?.Status == UpdateStatus.UpdateAvailable ? update : null;
+        UpdateMenuLabel();
+    }
+
+    private void UpdateMenuLabel()
+    {
+        if (_availableUpdate != null)
+        {
+            _updateItem.Text = L10n.T(
+                $"发现新版本 v{_availableUpdate.LatestVersion}（前往下载）",
+                $"Update Available: v{_availableUpdate.LatestVersion}");
+            if (_boldMenuFont != null) _updateItem.Font = _boldMenuFont;
+        }
+        else
+        {
+            _updateItem.Text = L10n.T($"检查更新 (v{UpdateChecker.CurrentVersion})", $"Check for Updates (v{UpdateChecker.CurrentVersion})");
+            _updateItem.Font = _menu.Font;
+        }
+    }
+
+    public void ShowBalloon(string title, string text, string? clickUrl = null)
+    {
+        _pendingBalloonUrl = clickUrl;
+        _notifyIcon.ShowBalloonTip(clickUrl != null ? 4500 : 2200, title, text, ToolTipIcon.None);
+    }
+
+    private static void OpenUrl(string url)
+    {
+        try
+        {
+            Process.Start(new ProcessStartInfo(url) { UseShellExecute = true });
+        }
+        catch { }
     }
 
     private Icon LoadTrayIcon(string? iconPath)

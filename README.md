@@ -14,11 +14,11 @@
 
 直接去 [**Releases 页面**](https://github.com/RaidenMeiDes/GeminiMousePendant/releases/latest) 下载就行，不需要自己配环境：
 
-- **最省事（推荐）**：下载 **`GeminiMousePendant-v1.0.0-win-x64-standalone.exe`**
+- **最省事（推荐）**：下载 **`GeminiMousePendant-v1.1.0-win-x64-standalone.exe`**
   - 单个 `.exe`，内嵌了像素图和运行环境，**不用解压也不用装 .NET，双击直接挂上鼠标**。
-- **想自己换图的**：下载 **`GeminiMousePendant-v1.0.0-win-x64-portable.zip`**
+- **想自己换图的**：下载 **`GeminiMousePendant-v1.1.0-win-x64-portable.zip`**
   - 绿色免安装压缩包，解压后双击 `GeminiMousePendant.exe` 运行，同目录自带 `assets` 文件夹方便随时替换图片。
-- **电脑已经装过 .NET 8 桌面运行时的**：下载 **`GeminiMousePendant-v1.0.0-win-x64-lite.zip`**
+- **电脑已经装过 .NET 8 桌面运行时的**：下载 **`GeminiMousePendant-v1.1.0-win-x64-lite.zip`**
   - 只有 300 多 KB，解压即用。
 
 > 支持 Windows 10 / Windows 11（64 位）。如果 Windows Defender 首次弹出「未知发布者」拦截，点「更多信息 → 仍要运行」即可（开源代码都在这个仓库里，也可以自己编译）。
@@ -36,7 +36,7 @@
   - 鼠标移到屏幕底边或任务栏附近，她会蹲在边上不掉出屏幕；
   - 全屏打游戏或看视频时自动藏起来（多屏的话只藏全屏那块屏）；
   - 鼠标不动歇着的时候会自动降频省电，挂后台也就几 MB 内存。
-- **中英文切换**：右键托盘图标或者在「系统与素材」里可以直接切简体中文 / English，不用重启。
+- **中英文切换 & 更新提醒**：右键托盘图标或在「系统与素材」里可以直接切简体中文 / English，启动时也会静默检查 GitHub 新版本并在托盘气泡提醒（可随时关闭）。
 
 ## 自己换图片 / 做别的角色
 

@@ -33,6 +33,7 @@ public partial class App : System.Windows.Application
     private SettingsWindow? _settingsWindow;
     private HwndSource? _hotkeySource;
     private DispatcherTimer _saveDebounceTimer = null!;
+    private UpdateCheckResult? _lastUpdateResult;
 
     // Dedicated high-resolution render thread state
     private Thread? _renderThread;
@@ -129,6 +130,7 @@ public partial class App : System.Windows.Application
         _tray.LanguageSelected += ApplyLanguageChange;
         _tray.StartupToggled += SetStartup;
         _tray.ReloadAssetsRequested += ReloadAssets;
+        _tray.CheckUpdateRequested += () => _ = CheckUpdatesAsync(isManual: true);
         _tray.ExitRequested += ExitApp;
 
         // Global hotkey host
@@ -172,8 +174,58 @@ public partial class App : System.Windows.Application
         {
             trimTimer.Stop();
             TrimWorkingSet();
+            if (_config.AutoCheckUpdates)
+            {
+                _ = CheckUpdatesAsync(isManual: false);
+            }
         };
         trimTimer.Start();
+    }
+
+    private async Task<UpdateCheckResult> CheckUpdatesAsync(bool isManual)
+    {
+        var result = await UpdateChecker.CheckAsync();
+        await Dispatcher.InvokeAsync(() =>
+        {
+            _lastUpdateResult = result;
+            if (isManual && result.Status == UpdateStatus.UpdateAvailable)
+            {
+                // Manual check clears a previously skipped tag so user can download it
+                _config.SkippedUpdateVersion = "";
+                OnConfigMutated();
+            }
+
+            bool notifyAvailable =
+                result.Status == UpdateStatus.UpdateAvailable &&
+                !string.Equals(result.LatestVersion, _config.SkippedUpdateVersion, StringComparison.OrdinalIgnoreCase);
+
+            _tray.SetAvailableUpdate(notifyAvailable ? result : null);
+            _settingsWindow?.ApplyUpdateVisuals(result);
+
+            if (notifyAvailable)
+            {
+                _tray.ShowBalloon(
+                    L10n.T($"发现新版本 v{result.LatestVersion}！", $"Update Available: v{result.LatestVersion}!"),
+                    L10n.T("点击此通知前往 GitHub Releases 下载更新", "Click to open GitHub Releases and download."),
+                    result.ReleaseUrl);
+            }
+            else if (isManual && _settingsWindow == null)
+            {
+                if (result.Status == UpdateStatus.UpToDate)
+                {
+                    _tray.ShowBalloon(
+                        L10n.T("已是最新版本", "Up to Date"),
+                        L10n.T($"当前已运行最新版 v{UpdateChecker.CurrentVersion}", $"You are on the latest version v{UpdateChecker.CurrentVersion}."));
+                }
+                else
+                {
+                    _tray.ShowBalloon(
+                        L10n.T("检查更新失败", "Update Check Failed"),
+                        L10n.T("暂无法连接到 GitHub，请稍后再试", "Could not reach GitHub Releases. Please try again later."));
+                }
+            }
+        });
+        return result;
     }
 
     private void RenderLoop()
@@ -528,6 +580,13 @@ public partial class App : System.Windows.Application
             _settingsWindow.HotkeyChangeRequested += UpdateHotkey;
             _settingsWindow.TestImpulseRequested += () => _renderQueue.Enqueue((physics, _, _) => physics.TriggerTestImpulse());
             _settingsWindow.ReloadAssetsRequested += ReloadAssets;
+            _settingsWindow.CheckUpdateRequested += () => CheckUpdatesAsync(isManual: true);
+            _settingsWindow.SkipUpdateRequested += ver =>
+            {
+                _config.SkippedUpdateVersion = ver;
+                _tray.SetAvailableUpdate(null);
+                OnConfigMutated();
+            };
             _settingsWindow.ResetDefaultsRequested += () =>
             {
                 bool keepStartup = _config.StartWithWindows;
@@ -537,6 +596,7 @@ public partial class App : System.Windows.Application
                 RegisterConfiguredHotkey();
                 OnConfigMutated();
             };
+            _settingsWindow.ApplyUpdateVisuals(_lastUpdateResult);
             _settingsWindow.Closed += (_, _) =>
             {
                 _settingsWindow = null;
@@ -670,6 +730,8 @@ public partial class App : System.Windows.Application
         dst.IdleSleepSeconds = src.IdleSleepSeconds;
         dst.FlingSpeedThreshold = src.FlingSpeedThreshold;
         dst.Language = src.Language;
+        dst.AutoCheckUpdates = src.AutoCheckUpdates;
+        dst.SkippedUpdateVersion = src.SkippedUpdateVersion;
         dst.AutoFadeOnTextCursor = src.AutoFadeOnTextCursor;
         dst.TextCursorFadeOpacity = src.TextCursorFadeOpacity;
         dst.ClampToScreenEdges = src.ClampToScreenEdges;

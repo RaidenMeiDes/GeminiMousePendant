@@ -14,11 +14,11 @@ A lightweight Windows desktop mouse pendant — hangs a squishy pixel **Gemini c
 
 Grab a prebuilt binary from the [**Releases page**](https://github.com/RaidenMeiDes/GeminiMousePendant/releases/latest):
 
-- **Easiest (Recommended)**: **`GeminiMousePendant-v1.0.0-win-x64-standalone.exe`**
+- **Easiest (Recommended)**: **`GeminiMousePendant-v1.1.0-win-x64-standalone.exe`**
   - Single `.exe` with all sprites and runtime bundled inside. Just double-click and go — no unzipping, no .NET install.
-- **Want to swap sprites easily**: **`GeminiMousePendant-v1.0.0-win-x64-portable.zip`**
+- **Want to swap sprites easily**: **`GeminiMousePendant-v1.1.0-win-x64-portable.zip`**
   - Portable green archive (no .NET required) with an external `assets/` folder ready for custom PNGs or GIFs.
-- **Already have .NET 8 Desktop Runtime**: **`GeminiMousePendant-v1.0.0-win-x64-lite.zip`**
+- **Already have .NET 8 Desktop Runtime**: **`GeminiMousePendant-v1.1.0-win-x64-lite.zip`**
   - Tiny ~350 KB archive.
 
 > Works on Windows 10 / 11 (64-bit). If SmartScreen warns about an unsigned executable on first run, click *More info → Run anyway* (or build from source below).
@@ -36,7 +36,7 @@ Grab a prebuilt binary from the [**Releases page**](https://github.com/RaidenMei
   - Lands softly on the bottom screen edge / taskbar instead of falling off-screen;
   - Auto-hides on fullscreen games or videos (per-monitor aware);
   - Drops to low-power idle polling when still (usually sits around ~4–12 MB RAM).
-- **English / Chinese UI**: Switch live from the tray menu or Settings with no restart.
+- **English / Chinese UI & Update Alerts**: Switch live from the tray menu or Settings with no restart, plus optional silent GitHub update checks with tray notifications.
 
 ## Swap In Your Own Sprites
 
